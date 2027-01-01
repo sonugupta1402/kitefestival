@@ -1,14 +1,20 @@
+const RING_R = 26;
+const RING_C = 2 * Math.PI * RING_R;
+
 export default function Hud({ game, act, t }) {
   const lives = Math.max(0, game.lives ?? 3);
   const percent = Math.max(0, Math.min(100, game.string ?? 100));
-  const pech = game.pech;
+  const tangles = game.tangles ?? [];
+  const arrows = game.arrows ?? [];
   const callouts = game.callouts ?? [];
+  const levelBanner = game.levelBanner;
+  const snipBanner = game.snipBanner;
 
   return (
     <>
       <div id="hud">
         <div className="hud-left">
-          <b>{game.score ?? 0} m</b>
+          <b>{game.score ?? 0}</b>
           <small>{t.goal(game.level ?? 1, game.levelCuts ?? 0, game.need ?? 4)}</small>
           <div id="life" aria-label="Lives">
             {'♥'.repeat(lives)}
@@ -54,27 +60,78 @@ export default function Hud({ game, act, t }) {
         </div>
       </div>
 
-      {/* Live Pech Duel Tension Gauge */}
-      {pech && (
+      {/* Off-screen Rival Red Triangle Indicators */}
+      {arrows.map((a, idx) => (
         <div
-          className="pech-bar-wrap"
-          style={{
-            left: `${Math.max(22, Math.min(78, pech.x * 100))}%`,
-            top: `${Math.max(18, Math.min(62, pech.y * 100 - 10))}%`,
-          }}
+          key={`${a.side}-${idx}`}
+          className={`edge-arrow ${a.side}`}
+          style={{ top: `${a.y * 100}%` }}
+          aria-hidden="true"
         >
-          <div className="pech-title">{t.pech}</div>
-          <div className="pech-track">
-            <div className="pech-fill" style={{ width: `${pech.meter}%` }} />
-            <div className="pech-mid" />
+          <svg viewBox="0 0 24 24" width="26" height="26">
+            {a.side === 'left' ? (
+              <polygon points="18,3 4,12 18,21" fill="#f04f3d" stroke="#1f1a1c" strokeWidth="2.2" strokeLinejoin="round" />
+            ) : (
+              <polygon points="6,3 20,12 6,21" fill="#f04f3d" stroke="#1f1a1c" strokeWidth="2.2" strokeLinejoin="round" />
+            )}
+          </svg>
+        </div>
+      ))}
+
+      {/* Glowing Circular Tangled! Progress Rings (supports multi-tangle!) */}
+      {tangles.map((tg) => {
+        const dashOffset = RING_C * (1 - Math.max(0, Math.min(100, tg.progress)) / 100);
+        return (
+          <div
+            key={tg.id}
+            className="tangle-ring"
+            style={{ left: `${tg.x * 100}%`, top: `${tg.y * 100}%` }}
+            aria-hidden="true"
+          >
+            <div className="tangle-core" />
+            <svg viewBox="0 0 64 64" width="70" height="70">
+              <circle
+                cx="32"
+                cy="32"
+                r={RING_R}
+                fill="none"
+                stroke="#4a4a4e"
+                strokeWidth="5.5"
+              />
+              <circle
+                cx="32"
+                cy="32"
+                r={RING_R}
+                fill="none"
+                stroke="#ef3b2d"
+                strokeWidth="5.5"
+                strokeLinecap="round"
+                strokeDasharray={RING_C}
+                strokeDashoffset={dashOffset}
+                transform="rotate(-90 32 32)"
+              />
+            </svg>
           </div>
-          <div className="pech-tip">
-            {pech.rivalState === 'pull' ? t.pechTipPull : t.pechTipDrift}
-          </div>
+        );
+      })}
+
+      {/* Start-of-level bold outlined sky banner ("Level 1 / Cut 4 kites") */}
+      {levelBanner && (
+        <div key={levelBanner.id} className="level-banner" aria-live="polite">
+          <div className="lb-title">{t.level(levelBanner.level)}</div>
+          <div className="lb-sub">{t.cutKites(levelBanner.need)}</div>
         </div>
       )}
 
-      {/* Floating Sky Callouts (Kai Po Che!, Lapet!, etc.) */}
+      {/* Bold golden Snip! + Combo Streak ("+125 2 in a row") */}
+      {snipBanner && (
+        <div key={snipBanner.id} className="snip-banner" aria-live="polite">
+          <div className="sb-title">{t.snipWord}</div>
+          <div className="sb-combo">{t.inARow(snipBanner.points, snipBanner.streak)}</div>
+        </div>
+      )}
+
+      {/* Floating Tangled! / Snapped / Caught sky words */}
       <div className="callout-layer" aria-hidden="true">
         {callouts.map((c) => {
           const label = c.text ?? t[c.key] ?? '';
@@ -94,7 +151,7 @@ export default function Hud({ game, act, t }) {
         })}
       </div>
 
-      {/* Compact Control Pills (great for both touch and mouse/keyboard clarity) */}
+      {/* Bottom Touch/Desktop Action Controls */}
       <div className="controls-bar">
         <button
           type="button"
