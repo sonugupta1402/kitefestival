@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KITES } from './kites.js';
 import { drawKite } from './drawKite.js';
+import { cityById } from './cities.js';
+import { buildSights } from './landmarks.js';
+import { Mesh3, rgb, cyl, ball, ball0, dome, cap } from './mesh.js';
 import handLeft from '../assets/hand-left.glb?url';
 import handRight from '../assets/hand-right.glb?url';
 
@@ -40,7 +43,7 @@ export function createGame(host, onChange) {
     desk = matchMedia('(hover:hover) and (pointer:fine)').matches;
 
   /* ---------- saved data ---------- */
-  let sv = { coins: 0, own: [0], kite: 0, mute: false, seen: {} };
+  let sv = { coins: 0, own: [0], kite: 0, mute: false, seen: {}, city: 'old' };
   try {
     sv = Object.assign(sv, JSON.parse(localStorage.getItem(SAVE) || '{}'));
   } catch (e) {}
@@ -49,6 +52,7 @@ export function createGame(host, onChange) {
       localStorage.setItem(SAVE, JSON.stringify(sv));
     } catch (e) {}
   };
+  let homeSky = 2;
   let lang = sv.lang || (/^hi/i.test(navigator.language || '') ? 'hi' : 'en');
   const L = (hi, en) => (lang === 'hi' ? hi : en);
   const vol = () => {
@@ -59,6 +63,7 @@ export function createGame(host, onChange) {
   let screen = 'loading',
     cameFrom = 'menu',
     isRecord = false,
+    moving = '',
     shown = '';
   const emit = () => {
     if (!dead)
@@ -81,6 +86,8 @@ export function createGame(host, onChange) {
         total,
         earned: got,
         isRecord,
+        city: sv.city,
+        moving,
       });
   };
   const show = (s) => {
@@ -408,14 +415,14 @@ export function createGame(host, onChange) {
     P = [];
     FL = [];
     lives = sv.kite === 5 ? 4 : 3;
-    want = 2;
+    want = homeSky;
     launch();
     E = [];
     fillSky();
     tut = sv.seen.tut ? 9 : 0;
     tutV = 0;
     screen = 'play';
-    if (tut) banner(L('लेवल 1', 'Level 1'), L(`${need} पतंगें काटो`, `Cut ${need} kites`));
+    if (tut) banner(cityById(sv.city).name[lang], L(`लेवल 1 · ${need} पतंगें काटो`, `Level 1 · Cut ${need} kites`));
     else banner(L('उड़ा दो!', 'Let it fly!'), '');
     emit();
   }
@@ -1078,10 +1085,11 @@ export function createGame(host, onChange) {
   scene.add(sun, sun.target, hemi);
   eye.add(fill);
   fill.position.set(0, 0.12, 0.1);
-  const seed = ((s) => () => {
-      s = (s * 16807) % 2147483647;
-      return (s - 1) / 2147483646;
-    })(4711),
+  let dice = 4711;
+  const seed = () => {
+      dice = (dice * 16807) % 2147483647;
+      return (dice - 1) / 2147483646;
+    },
     sr = (a, b) => a + seed() * (b - a),
     sp1 = (a) => a[(seed() * a.length) | 0];
   function tex(w, h, f, o = {}) {
@@ -1229,69 +1237,6 @@ export function createGame(host, onChange) {
   });
   const flatM = new THREE.MeshStandardMaterial({ map: cemT, vertexColors: true, roughness: 0.95, side: THREE.DoubleSide });
 
-  class Mesh3 {
-    constructor() {
-      this.p = [];
-      this.n = [];
-      this.u = [];
-      this.c = [];
-      this.i = [];
-    }
-    quad(a, b, c, d, n, uv, col, lo = col) {
-      const k = this.p.length / 3;
-      for (const v of [a, b, c, d]) {
-        this.p.push(...v);
-        this.n.push(...n);
-      }
-      this.u.push(...uv);
-      this.c.push(...lo, ...lo, ...col, ...col);
-      this.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
-    }
-    box(x, y, z, w, h, d, col, top = 1) {
-      const a = x - w / 2,
-        b = x + w / 2,
-        e = z - d / 2,
-        f = z + d / 2,
-        t = y + h,
-        l = col.map((v) => v * 0.72),
-        U0 = (m, n) => [0, 0, m / 6, 0, m / 6, n / 6, 0, n / 6];
-      this.quad([a, y, f], [b, y, f], [b, t, f], [a, t, f], [0, 0, 1], U0(w, h), col, l);
-      this.quad([b, y, e], [a, y, e], [a, t, e], [b, t, e], [0, 0, -1], U0(w, h), col, l);
-      this.quad([b, y, f], [b, y, e], [b, t, e], [b, t, f], [1, 0, 0], U0(d, h), col, l);
-      this.quad([a, y, e], [a, y, f], [a, t, f], [a, t, e], [-1, 0, 0], U0(d, h), col, l);
-      if (top) this.quad([a, t, f], [b, t, f], [b, t, e], [a, t, e], [0, 1, 0], U0(w, d), col);
-    }
-    add(geo, x, y, z, sx, sy, sz, col, lo = 0.6) {
-      geo.computeVertexNormals && !geo.attributes.normal && geo.computeVertexNormals();
-      const k = this.p.length / 3,
-        P = geo.attributes.position,
-        N = geo.attributes.normal;
-      for (let i = 0; i < P.count; i++) {
-        const py = P.getY(i);
-        this.p.push(x + P.getX(i) * sx, y + py * sy, z + P.getZ(i) * sz);
-        this.n.push(N.getX(i), N.getY(i), N.getZ(i));
-        this.u.push(P.getX(i) * sx * 0.2, py * sy * 0.2 + P.getZ(i) * sz * 0.2);
-        const f = lo + (1 - lo) * clamp(py + 0.5, 0, 1);
-        this.c.push(col[0] * f, col[1] * f, col[2] * f);
-      }
-      if (geo.index) for (const q of geo.index.array) this.i.push(k + q);
-      else for (let i = 0; i < P.count; i++) this.i.push(k + i);
-    }
-    geo() {
-      const g = new THREE.BufferGeometry(),
-        f = (n, a, s) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, s));
-      f('position', this.p, 3);
-      f('normal', this.n, 3);
-      f('uv', this.u, 2);
-      f('color', this.c, 3);
-      g.setIndex(this.i);
-      return g;
-    }
-  }
-  const rgb = (h) => {
-    const c = new THREE.Color(h);
-    return [c.r, c.g, c.b];
-  };
   const PAINT = [
     '#e8b08a',
     '#e9c9a0',
@@ -1307,26 +1252,29 @@ export function createGame(host, onChange) {
     '#a9c4b4',
     '#e7bd7a',
   ].map(rgb);
-  const cyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 9),
-    ball_ = new THREE.IcosahedronGeometry(0.5, 1),
-    ball = ball_,
-    ball0 = new THREE.IcosahedronGeometry(0.5, 0),
-    dome = new THREE.SphereGeometry(0.5, 14, 7, 0, TAU, 0, Math.PI / 2),
-    cap = new THREE.CapsuleGeometry(0.5, 1, 3, 8);
-  for (const ball of [ball_, ball0]) {
-    const P = ball.attributes.position;
-    for (let i = 0; i < P.count; i++) {
-      const x = P.getX(i),
-        y = P.getY(i),
-        z = P.getZ(i),
-        k = 1 + 0.28 * Math.sin(x * 19 + y * 7) * Math.sin(z * 17 + y * 11);
-      P.setXYZ(i, x * k, y * k, z * k);
-    }
-    for (let i = 0; i < P.count; i++) {
-      const l = hyp(P.getX(i), P.getY(i), P.getZ(i));
-      ball.attributes.normal.setXYZ(i, P.getX(i) / l, P.getY(i) / l, P.getZ(i) / l);
-    }
-  }
+  const stoneM = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.78,
+      side: THREE.DoubleSide,
+      emissive: '#ffc98a',
+      emissiveIntensity: 0,
+    }),
+    goldM = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.34,
+      metalness: 0.25,
+      side: THREE.DoubleSide,
+      emissive: '#d98a1a',
+      emissiveIntensity: 0.2,
+    });
+  /* at night the sights are floodlit from the front and below, in their own colours */
+  for (const m of [stoneM, goldM])
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        'totalEmissiveRadiance *= vColor * (.16 + .95 * pow(max(dot(normal, normalize(vec3(-.45, -.12, .8))), 0.), 1.6));',
+      );
+    };
   const LEAF = ['#4f6b2c', '#5d7a35', '#3f5a28', '#6e8038'].map(rgb),
     CL = ['#b8382f', '#e8e2d6', '#2c5f9e', '#d9a02c', '#7d3a6b', '#2f7d5b'].map(rgb),
     SKIN = rgb('#8a5a3c');
@@ -1360,8 +1308,46 @@ export function createGame(host, onChange) {
     m.add(ball, x, y + 1.72, z + 0.03, 0.29, 0.24, 0.29, rgb('#1c1512'));
   };
   const CH = 182;
-  function chunk(v) {
-    // one stretch of old city, reused again and again along the flight
+  const inside = (areas, x, z, m) => (areas || []).some((a) => x > a[0] - m && x < a[1] + m && z > a[2] - m && z < a[3] + m);
+  /* a palm, or the slope of a tiled roof, for cities by the sea */
+  const palm = (m, x, z, h) => {
+    const g = rgb(sp1(['#7fb04e', '#8fbf55', '#6ea046'])),
+      lean = sr(-0.12, 0.12) * h;
+    m.add(cyl, x + lean / 2, h / 2, z, 0.4, h, 0.4, rgb('#7a6248'));
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * TAU + seed(),
+        l = h * sr(0.3, 0.4),
+        c = Math.cos(a),
+        d = Math.sin(a),
+        at = (t, up, w) => [x + lean + c * l * t - d * w, h + up * l, z + d * l * t + c * w];
+      m.quad(at(0, 0, -0.1), at(0, 0, 0.1), at(0.5, 0.15, 0.5), at(0.5, 0.15, -0.5), [0, 1, 0], [0, 0, 1, 0, 1, 1, 0, 1], g);
+      m.quad(
+        at(0.5, 0.15, -0.5),
+        at(0.5, 0.15, 0.5),
+        at(1, -0.3, 0.06),
+        at(1, -0.3, -0.06),
+        [0, 1, 0],
+        [0, 0, 1, 0, 1, 1, 0, 1],
+        g,
+      );
+    }
+  };
+  const tiled = (m, x, y, z, w, d) => {
+    const a = x - w / 2 - 0.5,
+      b = x + w / 2 + 0.5,
+      e = z - d / 2 - 0.5,
+      f = z + d / 2 + 0.5,
+      t = y + d * 0.3,
+      c = rgb(sp1(['#b5502f', '#c0603a', '#a4472c'])),
+      u = [0, 0, w / 5, 0, w / 5, 1, 0, 1];
+    m.quad([a, y, f], [b, y, f], [b, t, z], [a, t, z], [0, 0.85, 0.5], u, c);
+    m.quad([b, y, e], [a, y, e], [a, t, z], [b, t, z], [0, 0.85, -0.5], u, c);
+    for (const q of [x - w / 2, x + w / 2])
+      m.quad([q, y, z + d / 2], [q, y, z - d / 2], [q, t - 0.2, z], [q, t - 0.2, z], [q < x ? -1 : 1, 0, 0], u, rgb('#efe6d6'));
+  };
+  function chunk(v, cfg = {}, at = null) {
+    // one stretch of city; `at` is its number along z, or null for a stretch that is reused far away
+    const paint = cfg.paint ? cfg.paint.map(rgb) : PAINT;
     const A = new Mesh3(),
       B = new Mesh3(),
       D = new Mesh3();
@@ -1370,11 +1356,16 @@ export function createGame(host, onChange) {
         const x = gx * 14 + sr(-1, 1),
           z = -gz * 14 - 7 + sr(-1, 1),
           far = Math.abs(gx) > 13;
+        if (at !== null && inside(cfg.open, x, z - at * CH, 7)) continue;
         if (v === 0 && Math.abs(x) < 41 && gz < 3) continue;
         if (v === 2 && Math.abs(x) < 40 && gz > 9) continue;
         if ((gx + 60) % 7 === 4) {
           if (gx && seed() < 0.35) (far ? bush : tree)(far ? B : D, x + sr(-3, 3), z, sr(6, 9));
           continue;
+        }
+        if (cfg.palms && seed() < 0.3) {
+          for (let i = 0; i < (far ? 2 : 4); i++) palm(B, x + sr(-5, 5), z + sr(-5, 5), sr(9, 15));
+          if (seed() < 0.6) continue;
         }
         if (seed() < 0.1) {
           (far ? bush : tree)(far ? B : D, x, z, sr(7, 12));
@@ -1386,9 +1377,13 @@ export function createGame(host, onChange) {
         }
         const w = sr(10.5, 14),
           d = sr(10.5, 13.6),
-          st = Math.abs(gx) < 3 ? 1 + ((seed() * 3) | 0) : 2 + ((seed() * (seed() < 0.12 ? 6 : 3)) | 0),
+          st = cfg.storeys
+            ? cfg.storeys[0] + ((seed() * (cfg.storeys[1] + 1)) | 0)
+            : Math.abs(gx) < 3
+              ? 1 + ((seed() * 3) | 0)
+              : 2 + ((seed() * (seed() < 0.12 ? 6 : 3)) | 0),
           h = st * 3 + 0.4,
-          c = sp1(PAINT).map((q) => q * sr(0.82, 1.05)),
+          c = sp1(paint).map((q) => q * sr(0.82, 1.05)),
           lo = c.map((q) => q * 0.62),
           a = x - w / 2,
           b = x + w / 2,
@@ -1417,6 +1412,10 @@ export function createGame(host, onChange) {
           [a / 9, f / 9, b / 9, f / 9, b / 9, e / 9, a / 9, e / 9],
           rc,
         );
+        if (cfg.tiles && seed() < 0.7) {
+          tiled(B, x, h + 0.9, z, w, d);
+          continue;
+        }
         if (far && seed() < 0.6) continue;
         const r = 0.22,
           cc = c.map((q) => q * 0.9); // parapet with real thickness
@@ -1448,7 +1447,7 @@ export function createGame(host, onChange) {
         }
         if (seed() < 0.3) for (let i = 0; i < 1 + seed() * 3; i++) person(D, x + sr(-3, 3), h, z + sr(-1, 3));
       }
-    if (v === 1) {
+    if (v === 1 && !cfg.paint) {
       // white temple
       const x = -58,
         z = -95,
@@ -1482,7 +1481,7 @@ export function createGame(host, onChange) {
       }
       B.box(x + 0.8, 5 + 31, z, 1.6, 1.1, 0.05, rgb('#ff7a1a'));
     }
-    if (v === 2) {
+    if (v === 2 && !cfg.paint) {
       // old palace with domes
       const x = 62,
         z = -100,
@@ -1510,16 +1509,14 @@ export function createGame(host, onChange) {
       return g;
     };
   }
-  const kinds = [chunk(0), chunk(1), chunk(2)],
-    city = [];
-  for (let i = 0; i < 7; i++) {
-    const o = kinds.map((k) => k());
-    o.forEach((k) => {
-      k.visible = false;
-      scene.add(k);
-    });
-    city.push(o);
-  }
+  const cityDice = dice; // the old city always comes out the same
+  dice = 1;
+  const placed = (o, n) => {
+    o.position.z = -n * CH;
+    o.children[2].visible = n < 3;
+    for (const q of o.children) q.castShadow = n < 2;
+    return o;
+  };
   const groundT = cemT.clone();
   groundT.repeat.set(300, 300);
   const ground = new THREE.Mesh(
@@ -1668,6 +1665,9 @@ gl_FragColor=vec4(c,1.);
     hemi.intensity = f('h') * 1.7;
     c(scene.fog.color, 'hor');
     wallM.emissiveIntensity = f('n') * 3;
+    stoneM.emissiveIntensity = f('n') * 0.62;
+    goldM.emissiveIntensity = 0.2 + f('n') * 1.6;
+    lampM.opacity = f('n') * 0.95;
     for (const h of hills.children)
       h.material.color
         .copy(SU.hor.value)
@@ -1881,12 +1881,24 @@ gl_FragColor=vec4(c,1.);
 
   /* ---------- my terrace and the roofs right around it ---------- */
   const FLY = [];
-  {
+  const roofDice = dice;
+  /* builds the roofs; gives back where the fliers stand. In the newer cities the rows behind are lower,
+     so that the sights can be seen over them. */
+  function roofs(cfg, into) {
+    dice = roofDice;
+    const spots = [];
+    let count = 0;
     const A = new Mesh3(),
       B = new Mesh3(),
       D = new Mesh3(),
       c = (h) => rgb(h);
     const house = (x, z, w, d, h, col, floor, o = {}) => {
+      if (cfg.near) {
+        if (z < -20) return;
+        if (z < -5) h = 5.6 + (count % 3) * 0.5;
+        col = cfg.near[count++ % cfg.near.length];
+        o = { ...o, rc: null };
+      }
       const cc = c(col),
         lo = cc.map((q) => q * 0.55),
         a = x - w / 2,
@@ -1962,7 +1974,7 @@ gl_FragColor=vec4(c,1.);
       }
       if (o.fly) {
         const [X, Z, Y = 0, s = 1] = o.fly;
-        FLY.push({ p: new V3(x + X, h + Y, z + Z), s });
+        spots.push({ p: new V3(x + X, h + Y, z + Z), s });
       }
     };
     house(-1.5, 5.6, 15, 12, 9.2, '#7fc0b6', '#8fb3ae', {
@@ -2049,9 +2061,13 @@ gl_FragColor=vec4(c,1.);
     ]) {
       const k = new THREE.Mesh(g0.geo(), m);
       k.castShadow = k.receiveShadow = true;
-      scene.add(k);
+      into.add(k);
     }
+    return spots;
   }
+  let town = new THREE.Group();
+  scene.add(town);
+  FLY.push(...roofs({}, town));
   /* fliers: jointed so that they pull, let out, and hold their heads when cut */
   const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o }),
     SKN = std('#9a6646'),
@@ -2101,8 +2117,11 @@ gl_FragColor=vec4(c,1.);
   /* two fliers on roofs beside me: only their strings come into view */
   FLY.push({ hand: new V3(9.6, 13.1, 13.2) }, { hand: new V3(-10.4, 13.2, 12.6) });
   const far = [];
-  for (let i = 0; i < 16; i++)
-    far.push({ az: rnd(-1.4, 1.4), el: rnd(0.1, 0.55), d: rnd(150, 330), l: pick(LOOK), t: rnd(0, 9) });
+  const addFar = (n) => {
+    for (let i = 0; i < n; i++)
+      far.push({ az: rnd(-1.4, 1.4), el: rnd(0.1, 0.55), d: rnd(150, 330), l: pick(LOOK), t: rnd(0, 9) });
+  };
+  addFar(16);
 
   /* ---------- my hands, reaching in from both sides ---------- */
   const rig = new THREE.Group();
@@ -2317,16 +2336,6 @@ gl_FragColor=vec4(c,1.);
   let size3 = '',
     lk = '';
   gl.shadowMap.autoUpdate = false;
-  city.forEach((o, i) => {
-    const n = i - 1,
-      v = ((n % 3) + 3) % 3;
-    o.forEach((m, k) => {
-      m.visible = k === v;
-      m.position.z = -n * CH;
-      m.children[2].visible = n < 3;
-      for (const q of m.children) q.castShadow = n < 2;
-    });
-  });
   hills.position.set(EYE.x, 0, EYE.z);
   dm.position.copy(EYE);
   puffs.forEach((s, i) => {
@@ -2336,6 +2345,104 @@ gl_FragColor=vec4(c,1.);
     s.position.set(Math.sin(a) * d, sr(75, 240), EYE.z - Math.cos(a) * d);
     s.b = s.position.x;
   });
+  /* ---------- sea, rivers and lakes ---------- */
+  const waterU = { ...SU, deep: { value: new THREE.Color('#2b6878') } };
+  const waterM = new THREE.ShaderMaterial({
+    uniforms: waterU,
+    vertexShader: `varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+    fragmentShader: `varying vec3 w;uniform vec3 top,hor,sc,sd,cl,deep;uniform float nt,t;
+float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void main(){vec3 e=w-cameraPosition;float d=length(e);vec3 v=e/d;
+float k=1./(1.+d*.006);vec2 p=w.xz*vec2(.28,.5);
+vec2 g=vec2(n(p+vec2(t*.5,t*.3))-n(p+vec2(4.7-t*.4,t*.35)),n(p*1.7+vec2(-t*.6,t*.5)+9.)-n(p*1.7+vec2(t*.5,2.3+t*.4)));
+vec3 m=normalize(vec3(g.x*.34*k,1.,g.y*.34*k));vec3 r=reflect(v,m);r.y=abs(r.y);
+vec3 s=mix(hor,top,pow(1.-exp(-r.y*3.6),.85));
+float f=.05+.95*pow(1.-max(dot(-v,m),0.),4.2);
+vec3 c=mix(deep*(.28+.9*(1.-nt))*(.85+.3*n(w.xz*.02)),s*.92,clamp(f,0.,.9));
+c+=sc*pow(max(dot(r,sd),0.),220.)*(1.6+nt*2.);
+c=mix(c,hor,smoothstep(160.,1500.,d)*.85);
+gl_FragColor=vec4(c,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`,
+  });
+  const lampM = new THREE.PointsMaterial({
+    map: glT,
+    color: '#ffb45a',
+    size: 2.6,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    fog: false,
+  });
+
+  /* ---------- one city, built when it is chosen ---------- */
+  const puffDice = dice;
+  function buildCity(id) {
+    const cfg = cityById(id),
+      fresh = new THREE.Group(),
+      mesh = (m, mat, n = 0) => {
+        if (!m.p.length) return;
+        const k = new THREE.Mesh(m.geo(), mat);
+        k.castShadow = n === 0;
+        k.receiveShadow = true;
+        fresh.add(k);
+      };
+    roofs(cfg, fresh).forEach((spot, i) => {
+      const f = FLY[i];
+      f.p.copy(spot.p);
+      if (f.g) {
+        f.g.position.copy(spot.p);
+        f.hand.copy(spot.p).add(v1.set(0, 1.35, -0.35));
+      }
+    });
+    dice = cityDice;
+    if (!cfg.paint) {
+      const kinds = [chunk(0), chunk(1), chunk(2)];
+      for (let n = -1; n < 6; n++) fresh.add(placed(kinds[((n % 3) + 3) % 3](), n));
+    } else {
+      dice = 977 + id.length * 131 + id.charCodeAt(0) * 17;
+      const open = (n) => cfg.open.some((a) => a[1] > 900 && a[2] <= -(n + 1) * CH && a[3] >= -n * CH);
+      fresh.add(placed(chunk(2, cfg, -1)(), -1), placed(chunk(0, cfg, 0)(), 0));
+      if (!open(1)) fresh.add(placed(chunk(1, cfg, 1)(), 1));
+      if (!open(2)) {
+        const back = chunk(1, cfg, 2);
+        for (let n = 2; n < 6; n++) fresh.add(placed(back(), n));
+      }
+      const stone = new Mesh3(),
+        gold = new Mesh3(),
+        walls = new Mesh3(),
+        lamps = [];
+      buildSights(id, { stone, gold, walls, sr, sp1, lamp: (x, y, z) => lamps.push(x, y, z) });
+      mesh(stone, stoneM);
+      mesh(gold, goldM);
+      mesh(walls, wallM);
+      for (const a of cfg.water || []) {
+        const k = new THREE.Mesh(new THREE.PlaneGeometry(a[1] - a[0], a[3] - a[2]).rotateX(-Math.PI / 2), waterM);
+        k.position.set((a[0] + a[1]) / 2, 0.45, (a[2] + a[3]) / 2);
+        fresh.add(k);
+      }
+      if (lamps.length) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(lamps, 3));
+        fresh.add(new THREE.Points(g, lampM));
+      }
+      waterU.deep.value.set(cfg.sea || '#2b6878');
+    }
+    dice = puffDice;
+    town.removeFromParent();
+    town.traverse((o) => o.geometry && o.geometry.dispose());
+    town = fresh;
+    scene.add(town);
+    hills.visible = cfg.hills !== false;
+    ground.material.color.set(cfg.ground || '#a08a70');
+    far.length = 0;
+    addFar(cfg.kites || 16);
+    homeSky = cfg.sky ?? 2;
+    lk = '';
+  }
   function world() {
     const k = W + '|' + H + '|' + q;
     if (k !== size3) {
@@ -2622,7 +2729,7 @@ gl_FragColor=vec4(c,1.);
     P = [];
     bn = null;
     hintT = 0;
-    want = 2;
+    want = homeSky;
     zoom = false;
     show('menu');
   }
@@ -2645,6 +2752,31 @@ gl_FragColor=vec4(c,1.);
     },
     closeShop() {
       show(cameFrom);
+    },
+    openCities() {
+      show('cities');
+    },
+    closeCities() {
+      show('menu');
+    },
+    /* fly somewhere else; the screen is drawn first because building a city takes a moment */
+    pickCity(id) {
+      audio();
+      if (moving) return;
+      if (id === sv.city) return menu();
+      moving = id;
+      emit();
+      setTimeout(() => {
+        if (dead) return;
+        buildCity(id);
+        sv.city = id;
+        moving = '';
+        save();
+        snd('up');
+        menu();
+        sky = want;
+        skyM = 0;
+      }, 60);
     },
     /* choose or buy a kite; gives back how many coins are missing, if any */
     pickKite(i) {
@@ -2698,6 +2830,8 @@ gl_FragColor=vec4(c,1.);
   }
   const ready = Promise.all([hand3(-1, handLeft), hand3(1, handRight)]).then(() => {
     if (dead) return;
+    buildCity(sv.city);
+    sky = homeSky;
     gl.compile(scene, eye);
     menu();
     last = performance.now();

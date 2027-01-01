@@ -39,6 +39,9 @@ No environment variables or `vercel.json` are needed.
 | `src/useGame.js` | Connects React to the game engine |
 | `src/i18n.js` | English and Hindi words on the screens |
 | `src/game/engine.js` | Flight, rivals, string, sound, the 3D city, words drawn on the sky |
+| `src/game/cities.js` | The cities: names, colours, water, time of day |
+| `src/game/landmarks.js` | The famous buildings, built from simple shapes |
+| `src/game/mesh.js` | Shapes shared by the two files above |
 | `src/game/kites.js` | Kite names, colours and prices |
 | `src/index.css` | All styles |
 
@@ -51,6 +54,12 @@ React draws the screens. The engine draws the game 60 times a second outside Rea
 - How fast string runs out: `19 * a * dt`
 - Coins for grabbing a falling kite: `got += 8`
 
-Coins, best score and language are kept in the player's own browser (`localStorage`).
+## Add a city
+
+1. Add an entry to `CITIES` in `src/game/cities.js` with a new `id`. The comment at the top explains each setting.
+2. Add a function with the same name as the `id` to `SIGHTS` in `src/game/landmarks.js`. Without one, the city has houses only.
+3. Put a 320 x 200 picture for the menu in `src/assets/cities/<id>.jpg`.
+
+Coins, best score, language and city are kept in the player's own browser (`localStorage`).
 
 Licences for three.js, the hand models and the font are in `CREDITS.txt`.

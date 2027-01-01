@@ -1,3 +1,5 @@
+import { cityById } from '../game/cities.js';
+
 export default function Menu({ game, act, t }) {
   return (
     <div className="scr" id="menu">
@@ -11,6 +13,9 @@ export default function Menu({ game, act, t }) {
       <p className="sub">{t.tagline}</p>
       <button className="btn" onClick={() => act.start()}>
         {t.play}
+      </button>
+      <button className="btn two" onClick={() => act.openCities()}>
+        {t.city(cityById(game.city).name[game.lang])}
       </button>
       <button className="btn two" onClick={() => act.openShop()}>
         {t.shop}
