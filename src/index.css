@@ -284,6 +284,24 @@ h2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 2px;
+}
+#shop .card {
+  width: min(480px, 100%);
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+  overflow: hidden;
+}
+#shop #list {
+  max-height: calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  flex: 1 1 auto;
+}
+#shop .card > .btn {
+  flex: 0 0 auto;
 }
 #list button {
   background: #fff;
@@ -433,6 +451,12 @@ h2 {
 @media (min-width: 620px) {
   #cities .card {
     width: min(860px, 100%);
+  }
+  #shop .card {
+    width: min(760px, 100%);
+  }
+  #shop #list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   #places {
     grid-template-columns: repeat(4, minmax(0, 1fr));
