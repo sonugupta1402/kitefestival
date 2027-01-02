@@ -10,6 +10,30 @@ export default function GameOver({ game, act, t }) {
     : coins >= next.price
       ? t.canBuy(next.name[lang])
       : t.coinsTo(next.name[lang], next.price - coins);
+  const shareText = lang === 'hi'
+    ? `मैंने Snip the Sky में ${score} अंक हासिल किए!\nलेवल: ${level}\nपतंगें काटीं: ${total}\nसिक्के: ${earned}\nसर्वश्रेष्ठ: ${best}\n\nखेलो: https://snipethesky.vercel.app`
+    : `I scored ${score} points in Snip the Sky!\nLevel: ${level}\nKites cut: ${total}\nCoins earned: ${earned}\nBest score: ${best}\n\nPlay: https://snipethesky.vercel.app`;
+
+  const shareWhatsApp = () => {
+    window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
+  };
+
+  const shareResult = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Snip the Sky',
+          text: shareText,
+          url: 'https://snipethesky.vercel.app',
+        });
+        return;
+      } catch (error) {
+        if (error?.name === 'AbortError') return;
+      }
+    }
+    shareWhatsApp();
+  };
+
   return (
     <div className="scr dim" id="over">
       <div className="card">
@@ -31,6 +55,14 @@ export default function GameOver({ game, act, t }) {
           </div>
         </div>
         <div>{tip}</div>
+        <div className="share-row">
+          <button className="btn share-whatsapp" onClick={shareWhatsApp}>
+            {t.whatsapp}
+          </button>
+          <button className="btn share" onClick={shareResult}>
+            {t.share}
+          </button>
+        </div>
         <button className="btn" onClick={() => act.start()}>
           {t.again}
         </button>

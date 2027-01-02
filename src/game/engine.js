@@ -4,6 +4,7 @@ import { KITES } from './kites.js';
 import { drawKite } from './drawKite.js';
 import { cityById } from './cities.js';
 import { buildSights } from './landmarks.js';
+import { joinPortal, loaded, celebrate, tellPlaying } from './portal.js';
 import { Mesh3, rgb, cyl, ball, ball0, dome, cap } from './mesh.js';
 import handLeft from '../assets/hand-left.glb?url';
 import handRight from '../assets/hand-right.glb?url';
@@ -55,8 +56,10 @@ export function createGame(host, onChange) {
   let homeSky = 2;
   let lang = sv.lang || (/^hi/i.test(navigator.language || '') ? 'hi' : 'en');
   const L = (hi, en) => (lang === 'hi' ? hi : en);
+  let hush = false, // the site asked for silence
+    away = false; // paused only because the player looked at another tab
   const vol = () => {
-    if (mast) mast.gain.value = sv.mute ? 0 : 0.7;
+    if (mast) mast.gain.value = sv.mute || hush ? 0 : 0.7;
   };
 
   /* ---------- what the React screens see ---------- */
@@ -66,6 +69,7 @@ export function createGame(host, onChange) {
     moving = '',
     shown = '';
   const emit = () => {
+    if (screen !== 'loading') tellPlaying(screen === 'play', away);
     if (!dead)
       onChange({
         screen,
@@ -799,6 +803,7 @@ export function createGame(host, onChange) {
       L('कटी पतंग गिर रही है: अपनी पतंग उससे छुआओ और लूट लो!', 'A cut kite is falling: touch it with yours to grab it!'),
       3.6,
     );
+    if (e.boss) celebrate();
     if (cuts >= need) {
       nextT0 = 2.4;
     } else if (cuts === need - 1 && lvl > 1) {
@@ -1028,6 +1033,7 @@ export function createGame(host, onChange) {
   function gameOver() {
     st = 'over';
     isRecord = score > (sv.best4 || 0);
+    if (isRecord && score > 3000) celebrate();
     if (isRecord) sv.best4 = score;
     sv.coins += got;
     save();
@@ -2811,7 +2817,9 @@ gl_FragColor=vec4(c,1.);
   };
   on(document, 'visibilitychange', () => {
     if (document.hidden) {
+      away = true;
       setPaused(true);
+      away = false;
       if (ac) ac.suspend();
     } else if (ac) ac.resume();
   });
@@ -2828,8 +2836,21 @@ gl_FragColor=vec4(c,1.);
     if (!document.hidden) tune(ms);
     raf = requestAnimationFrame(loop);
   }
-  const ready = Promise.all([hand3(-1, handLeft), hand3(1, handRight)]).then(() => {
+  const ready = Promise.all([
+    joinPortal({
+      onMute(v) {
+        hush = v;
+        vol();
+      },
+      onLanguage(l) {
+        if (!sv.lang) lang = l;
+      },
+    }),
+    hand3(-1, handLeft),
+    hand3(1, handRight),
+  ]).then(() => {
     if (dead) return;
+    loaded();
     buildCity(sv.city);
     sky = homeSky;
     gl.compile(scene, eye);

@@ -30,6 +30,14 @@ npx vercel --prod   # live
 
 No environment variables or `vercel.json` are needed.
 
+## Make the CrazyGames version
+
+```bash
+npm run build:crazygames
+```
+
+Upload everything inside `dist-crazygames` (not the folder itself) to their Developer Portal. This version adds the CrazyGames SDK and uses relative paths. Nothing else differs.
+
 ## Where things are
 
 | Path | What it holds |
@@ -42,6 +50,7 @@ No environment variables or `vercel.json` are needed.
 | `src/game/cities.js` | The cities: names, colours, water, time of day |
 | `src/game/landmarks.js` | The famous buildings, built from simple shapes |
 | `src/game/mesh.js` | Shapes shared by the two files above |
+| `src/game/portal.js` | Messages to CrazyGames; does nothing elsewhere |
 | `src/game/kites.js` | Kite names, colours and prices |
 | `src/index.css` | All styles |
 

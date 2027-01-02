@@ -216,6 +216,27 @@ h2 {
   font-size: 20px;
   min-height: 52px;
 }
+.share-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.share-row .btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  font-size: 18px;
+  padding: 6px 10px;
+}
+.share-whatsapp {
+  background: #25d366;
+  color: #fff;
+}
+.share {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 0 6px 20px rgba(20, 12, 20, 0.25);
+}
 .card {
   background: var(--paper);
   border-radius: 26px;
