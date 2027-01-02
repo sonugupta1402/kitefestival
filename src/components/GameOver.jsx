@@ -20,70 +20,140 @@ export default function GameOver({ game, act, t }) {
     canvas.height = 1080;
     const c = canvas.getContext('2d');
 
-    const gradient = c.createLinearGradient(0, 0, 1080, 1080);
-    gradient.addColorStop(0, '#d9773f');
-    gradient.addColorStop(1, '#7b3551');
-    c.fillStyle = gradient;
+    const sky = c.createLinearGradient(0, 0, 0, 1080);
+    sky.addColorStop(0, '#4a75d1');
+    sky.addColorStop(0.48, '#f2a369');
+    sky.addColorStop(1, '#ef6a45');
+    c.fillStyle = sky;
     c.fillRect(0, 0, 1080, 1080);
 
-    c.fillStyle = '#ffc21a';
+    c.fillStyle = 'rgba(255, 248, 218, .24)';
     c.beginPath();
-    c.arc(920, 130, 190, 0, Math.PI * 2);
+    c.arc(900, 178, 115, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#fff1b5';
+    c.beginPath();
+    c.arc(900, 178, 82, 0, Math.PI * 2);
     c.fill();
 
-    c.save();
-    c.translate(205, 190);
-    c.rotate(-0.12);
-    c.fillStyle = '#ffc21a';
+    c.fillStyle = '#355e82';
     c.beginPath();
-    c.moveTo(0, -125);
-    c.lineTo(135, 0);
-    c.lineTo(0, 125);
-    c.lineTo(-135, 0);
+    c.moveTo(0, 760);
+    c.bezierCurveTo(170, 650, 300, 800, 470, 700);
+    c.bezierCurveTo(660, 588, 820, 760, 1080, 650);
+    c.lineTo(1080, 1080);
+    c.lineTo(0, 1080);
     c.closePath();
     c.fill();
-    c.fillStyle = '#e6217a';
-    c.fillRect(-135, 0, 270, 125);
-    c.strokeStyle = '#fff3d6';
-    c.lineWidth = 12;
+    c.fillStyle = '#24485f';
     c.beginPath();
-    c.moveTo(0, -125);
-    c.lineTo(0, 125);
-    c.moveTo(-135, 0);
-    c.lineTo(135, 0);
-    c.stroke();
-    c.restore();
-
-    c.fillStyle = '#fff3d6';
-    c.textAlign = 'center';
-    c.font = '800 74px sans-serif';
-    c.fillText(lang === 'hi' ? 'स्निप द स्काई' : 'SNIP THE SKY', 540, 390);
-    c.fillStyle = '#ffc21a';
-    c.font = '800 230px sans-serif';
-    c.fillText(String(score), 540, 610);
-    c.fillStyle = '#fff';
-    c.font = '700 48px sans-serif';
-    c.fillText(lang === 'hi' ? 'अंक' : 'POINTS', 540, 680);
-
-    c.fillStyle = 'rgba(26,23,48,.82)';
-    c.beginPath();
-    c.roundRect(125, 760, 830, 210, 30);
+    c.moveTo(0, 835);
+    c.bezierCurveTo(220, 730, 390, 850, 590, 760);
+    c.bezierCurveTo(800, 668, 920, 790, 1080, 725);
+    c.lineTo(1080, 1080);
+    c.lineTo(0, 1080);
+    c.closePath();
     c.fill();
 
-    c.fillStyle = '#fff';
-    c.textAlign = 'center';
-    c.font = '800 58px sans-serif';
-    c.fillText(String(level), 290, 845);
-    c.fillText(String(total), 540, 845);
-    c.fillText(String(earned), 790, 845);
-    c.font = '700 30px sans-serif';
-    c.fillText(lang === 'hi' ? 'लेवल' : 'LEVEL', 290, 910);
-    c.fillText(lang === 'hi' ? 'पतंगें काटीं' : 'KITES CUT', 540, 910);
-    c.fillText(lang === 'hi' ? 'सिक्के' : 'COINS', 790, 910);
+    const drawKite = (x, y, scale, color, second) => {
+      c.save();
+      c.translate(x, y);
+      c.rotate(-0.18);
+      c.fillStyle = color;
+      c.beginPath();
+      c.moveTo(0, -125 * scale);
+      c.lineTo(110 * scale, 0);
+      c.lineTo(0, 125 * scale);
+      c.lineTo(-110 * scale, 0);
+      c.closePath();
+      c.fill();
+      c.fillStyle = second;
+      c.beginPath();
+      c.moveTo(-110 * scale, 0);
+      c.lineTo(0, 125 * scale);
+      c.lineTo(110 * scale, 0);
+      c.lineTo(0, 0);
+      c.closePath();
+      c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.78)';
+      c.lineWidth = 7 * scale;
+      c.beginPath();
+      c.moveTo(0, -125 * scale);
+      c.lineTo(0, 125 * scale);
+      c.moveTo(-110 * scale, 0);
+      c.lineTo(110 * scale, 0);
+      c.stroke();
+      c.restore();
+    };
+    drawKite(150, 230, 0.62, '#e6217a', '#ffc21a');
+    drawKite(955, 420, 0.42, '#12a05c', '#fff6e0');
 
-    c.fillStyle = '#fff3d6';
-    c.font = '700 34px sans-serif';
-    c.fillText(lang === 'hi' ? `सर्वश्रेष्ठ: ${best}` : `BEST SCORE: ${best}`, 540, 1018);
+    c.strokeStyle = 'rgba(255,255,255,.58)';
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(150, 270);
+    c.bezierCurveTo(330, 330, 280, 530, 435, 615);
+    c.stroke();
+
+    c.textAlign = 'center';
+    c.fillStyle = '#fff';
+    c.font = '800 62px "Baloo 2", "Noto Sans Devanagari", sans-serif';
+    c.fillText(lang === 'hi' ? 'असली पेंच' : 'SNIP THE SKY', 540, 150);
+
+    c.fillStyle = 'rgba(26,23,48,.72)';
+    c.beginPath();
+    c.roundRect(230, 210, 620, 430, 42);
+    c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.22)';
+    c.lineWidth = 3;
+    c.stroke();
+
+    c.fillStyle = '#ffc21a';
+    c.font = '800 210px "Baloo 2", "Noto Sans Devanagari", sans-serif';
+    c.fillText(String(score), 540, 410);
+    c.fillStyle = '#fff';
+    c.font = '800 38px "Baloo 2", "Noto Sans Devanagari", sans-serif';
+    c.fillText(lang === 'hi' ? 'आपके अंक' : 'YOUR SCORE', 540, 475);
+
+    c.fillStyle = '#e6217a';
+    c.beginPath();
+    c.roundRect(390, 520, 300, 72, 36);
+    c.fill();
+    c.fillStyle = '#fff';
+    c.font = '800 30px "Baloo 2", "Noto Sans Devanagari", sans-serif';
+    c.fillText(isRecord
+      ? (lang === 'hi' ? 'नया रिकॉर्ड!' : 'NEW RECORD!')
+      : (lang === 'hi' ? 'बहुत बढ़िया!' : 'GREAT FIGHT!'), 540, 566);
+
+    c.fillStyle = 'rgba(255,243,214,.96)';
+    c.beginPath();
+    c.roundRect(90, 695, 900, 260, 34);
+    c.fill();
+
+    c.strokeStyle = 'rgba(26,23,48,.14)';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(390, 730);
+    c.lineTo(390, 920);
+    c.moveTo(690, 730);
+    c.lineTo(690, 920);
+    c.stroke();
+
+    c.fillStyle = '#1a1730';
+    c.textAlign = 'center';
+    c.font = '800 66px "Baloo 2", "Noto Sans Devanagari", sans-serif';
+    c.fillText(String(level), 240, 815);
+    c.fillText(String(total), 540, 815);
+    c.fillText(String(earned), 840, 815);
+    c.fillStyle = '#7a5a46';
+    c.font = '700 28px "Baloo 2", "Noto Sans Devanagari", sans-serif';
+    c.fillText(lang === 'hi' ? 'लेवल' : 'LEVEL', 240, 875);
+    c.fillText(lang === 'hi' ? 'पतंगें काटीं' : 'KITES CUT', 540, 875);
+    c.fillText(lang === 'hi' ? 'सिक्के' : 'COINS', 840, 875);
+
+    c.fillStyle = '#fff';
+    c.font = '800 34px "Baloo 2", "Noto Sans Devanagari", sans-serif';
+    c.fillText(lang === 'hi' ? `सर्वश्रेष्ठ ${best}` : `BEST SCORE  ${best}`, 540, 1015);
 
     canvas.toBlob((blob) => {
       if (blob) resolve(blob);
