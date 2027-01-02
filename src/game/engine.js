@@ -484,7 +484,7 @@ export function createGame(host, onChange) {
   }
   function fly(dt) {
     const k = me,
-      spd = sv.kite === 3 ? 1.22 : 1;
+      spd = sv.kite === 3 || sv.kite === 8 ? 1.22 : 1;
     k.t += dt;
     if (k.inv > 0) k.inv -= dt;
     const px = ctl.pull;
@@ -687,7 +687,7 @@ export function createGame(host, onChange) {
       e.touch = 0.45;
       any = 1;
       const v = me.vs,
-        pw = sv.kite === 2 ? 1.25 : 1;
+        pw = sv.kite === 2 || sv.kite === 7 ? 1.25 : 1;
       e.hp -= (0.07 + 0.66 * v) * pw * dt;
       me.hp -= (0.08 + 0.46 * e.es) * (v < 0.15 ? 1.35 : 0.5) * (sv.kite === 4 ? 0.72 : 1) * dt;
       me.buzz = e.buzz = 0.35 + Math.min(1, v + e.es);
@@ -852,7 +852,7 @@ export function createGame(host, onChange) {
           const a = Math.atan2(v1.x, -v1.z),
             e = Math.atan2(v1.y, hyp(v1.x, v1.z)),
             d = hyp(a - me.az, e - me.el);
-          if (sv.kite === 1 && d < 0.2) k.p.lerp(me.pos, ease(2.5, dt));
+          if ((sv.kite === 1 || sv.kite === 6) && d < 0.2) k.p.lerp(me.pos, ease(2.5, dt));
           if (d < 0.075) {
             f.gone = 1;
             got += 8;

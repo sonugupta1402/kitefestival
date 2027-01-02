@@ -36,4 +36,22 @@ export const KITES = [
     colors: ['#7a2bb8', '#ffc21a'],
     price: 700,
   },
+  {
+    name: { en: 'Peacock', hi: 'मोरपंखी' },
+    perk: { en: 'Pulls loot closer', hi: 'लूट पास खिंच आती है' },
+    colors: ['#087f8c', '#7ed957'],
+    price: 25,
+  },
+  {
+    name: { en: 'Tricolour', hi: 'तिरंगा' },
+    perk: { en: 'Sharper string', hi: 'मांझा ज़्यादा तेज़' },
+    colors: ['#ff9933', '#138808'],
+    price: 40,
+  },
+  {
+    name: { en: 'Rainbow', hi: 'इन्द्रधनुष' },
+    perk: { en: 'Quicker in the air', hi: 'उड़ान में फुर्तीली' },
+    colors: ['#e6217a', '#5b78ff'],
+    price: 55,
+  },
 ];

@@ -1,4 +1,4 @@
-// Paints one of the six paper kites on a 2D canvas. Used for the shop and for the 3D kites' paper.
+// Paints the paper kite patterns on a 2D canvas. Used for the shop and for the 3D kites' paper.
 const INK = '#1a1730',
   TAU = Math.PI * 2;
 
@@ -70,6 +70,57 @@ export function drawKite(c, x, y, r, a, pat, c1, c2, al = 1, spar = INK) {
     c.fillStyle = c2;
     c.beginPath();
     c.arc(0, 0, r * 0.18, 0, TAU);
+    c.fill();
+  } else if (pat === 6) {
+    c.fillStyle = c2;
+    c.beginPath();
+    c.moveTo(-r * 0.95, r * 0.18);
+    c.quadraticCurveTo(-r * 0.45, -r * 0.55, 0, r * 0.05);
+    c.quadraticCurveTo(r * 0.45, -r * 0.55, r * 0.95, r * 0.18);
+    c.quadraticCurveTo(r * 0.72, r * 0.72, 0, r * 0.62);
+    c.quadraticCurveTo(-r * 0.72, r * 0.72, -r * 0.95, r * 0.18);
+    c.fill();
+    c.fillStyle = '#ffc21a';
+    for (const dx of [-0.58, 0, 0.58]) {
+      c.beginPath();
+      c.arc(r * dx, r * 0.18, r * 0.13, 0, TAU);
+      c.fill();
+      c.fillStyle = '#fff';
+      c.beginPath();
+      c.arc(r * dx, r * 0.18, r * 0.055, 0, TAU);
+      c.fill();
+      c.fillStyle = '#ffc21a';
+    }
+  } else if (pat === 7) {
+    const bands = [
+      [-r * 1.2, r * 0.55, '#ff9933'],
+      [-r * 1.2, r * 0.18, '#fff6e0'],
+      [-r * 1.2, -r * 0.19, '#138808'],
+    ];
+    for (const [left, top, color] of bands) {
+      c.fillStyle = color;
+      c.fillRect(left, top, r * 2.4, r * 0.37);
+    }
+    c.fillStyle = '#1f5fd6';
+    c.beginPath();
+    c.arc(0, r * 0.18, r * 0.16, 0, TAU);
+    c.fill();
+  } else if (pat === 8) {
+    c.fillStyle = c2;
+    c.beginPath();
+    c.arc(0, r * 0.02, r * 0.7, 0, TAU);
+    c.fill();
+    c.fillStyle = c1;
+    c.beginPath();
+    c.arc(0, r * 0.02, r * 0.48, 0, TAU);
+    c.fill();
+    c.fillStyle = '#ffc21a';
+    c.beginPath();
+    c.arc(0, r * 0.02, r * 0.26, 0, TAU);
+    c.fill();
+    c.fillStyle = '#fff6e0';
+    c.beginPath();
+    c.arc(0, r * 0.02, r * 0.1, 0, TAU);
     c.fill();
   } else {
     c.fillRect(-r * 1.2, -r * 0.05, r * 2.4, r * 1.2);
