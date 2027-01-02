@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { KITES } from './kites.js';
+import { KITES, THREADS } from './kites.js';
 import { drawKite } from './drawKite.js';
 import { cityById } from './cities.js';
 import { buildSights } from './landmarks.js';
@@ -44,7 +44,7 @@ export function createGame(host, onChange) {
     desk = matchMedia('(hover:hover) and (pointer:fine)').matches;
 
   /* ---------- saved data ---------- */
-  let sv = { coins: 0, own: [0], kite: 0, mute: false, seen: {}, city: 'old' };
+  let sv = { coins: 0, own: [0], kite: 0, ownThreads: [0], thread: 0, mute: false, seen: {}, city: 'old' };
   try {
     sv = Object.assign(sv, JSON.parse(localStorage.getItem(SAVE) || '{}'));
   } catch (e) {}
@@ -87,6 +87,8 @@ export function createGame(host, onChange) {
         coins: sv.coins,
         owned: [...sv.own],
         kite: sv.kite,
+        ownedThreads: [...(sv.ownThreads || [0])],
+        thread: sv.thread || 0,
         total,
         earned: got,
         isRecord,
@@ -2486,8 +2488,9 @@ gl_FragColor=vec4(c,1.);
     if (me.alive) {
       if (!(me.inv > 0 && me.inv < 2.4 && Math.sin(T * 26) > 0.4 && st === 'play'))
         kite3(me.pos, me.R, me.nose, me.slk, me.t, kiteM(sv.kite, ...K().colors));
-      rib(st === 'play' ? me.pts : me.pts, '#ffffff', 1.5, 1);
-      if (st === 'play') rib([grip, low], '#ffffff', 1.5, 1);
+      const threadColor = THREADS[sv.thread || 0].color;
+      rib(st === 'play' ? me.pts : me.pts, threadColor, 1.5, 1);
+      if (st === 'play') rib([grip, low], threadColor, 1.5, 1);
       if (nt > 0.3) glowAt(me.pos, kSize(me.R) * 2.6, '#ffd080', 0.35 * nt);
     }
     for (const f of FL) {
@@ -2795,6 +2798,22 @@ gl_FragColor=vec4(c,1.);
         snd('up');
       } else snd('loot');
       sv.kite = i;
+      save();
+      emit();
+      return 0;
+    },
+    pickThread(i) {
+      const item = THREADS[i];
+      if (!item) return 0;
+      audio();
+      sv.ownThreads ||= [0];
+      if (!sv.ownThreads.includes(i)) {
+        if (sv.coins < item.price) return item.price - sv.coins;
+        sv.coins -= item.price;
+        sv.ownThreads.push(i);
+        snd('up');
+      } else snd('loot');
+      sv.thread = i;
       save();
       emit();
       return 0;

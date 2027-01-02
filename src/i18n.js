@@ -39,6 +39,7 @@ const TEXT = {
     select: 'Select',
     price: (n) => `${n} coins`,
     back: 'Back',
+    threadColors: 'Thread colors',
     otherLanguage: 'हिंदी',
   },
   hi: {
@@ -80,6 +81,7 @@ const TEXT = {
     select: 'चुनो',
     price: (n) => `${n} सिक्के`,
     back: 'वापस',
+    threadColors: 'मांझे के रंग',
     otherLanguage: 'English',
   },
 };

@@ -55,3 +55,36 @@ export const KITES = [
     price: 55,
   },
 ];
+
+export const THREADS = [
+  {
+    name: { en: 'Classic White', hi: 'सफेद मांझा' },
+    color: '#ffffff',
+    price: 0,
+  },
+  {
+    name: { en: 'Sun Yellow', hi: 'पीला मांझा' },
+    color: '#ffc21a',
+    price: 20,
+  },
+  {
+    name: { en: 'Royal Blue', hi: 'नीला मांझा' },
+    color: '#3478f6',
+    price: 30,
+  },
+  {
+    name: { en: 'Pink Fire', hi: 'गुलाबी मांझा' },
+    color: '#e6217a',
+    price: 40,
+  },
+  {
+    name: { en: 'Forest Green', hi: 'हरा मांझा' },
+    color: '#20a66a',
+    price: 50,
+  },
+  {
+    name: { en: 'Dragon Red', hi: 'लाल मांझा' },
+    color: '#ef3b32',
+    price: 60,
+  },
+];

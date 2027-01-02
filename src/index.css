@@ -294,7 +294,9 @@ h2 {
 #shop .card {
   width: min(480px, 100%);
   max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 #shop #list {
   max-height: calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
@@ -302,6 +304,56 @@ h2 {
 }
 #shop .card > .btn {
   flex: 0 0 auto;
+}
+.thread-heading {
+  margin: 4px 0 0;
+  font-size: 20px;
+  line-height: 1.1;
+}
+#threads {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+#threads button {
+  min-width: 0;
+  min-height: 92px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background: #fff;
+  padding: 8px 4px;
+  font-size: 12px;
+  line-height: 1.15;
+}
+#threads button.on {
+  border-color: var(--teal);
+}
+#threads button.no {
+  opacity: 0.62;
+}
+#threads b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+#threads i {
+  display: block;
+  margin-top: 3px;
+  color: var(--pink);
+  font-style: normal;
+  font-weight: 800;
+}
+.thread-swatch {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 5px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(26, 23, 48, 0.18);
 }
 #list button {
   background: #fff;
@@ -390,7 +442,11 @@ h2 {
   #list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  #places {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   #shop .card,
+  #cities .card,
   #over .card {
     width: min(560px, 100%);
   }
@@ -446,7 +502,25 @@ h2 {
   padding: 0 6px;
 }
 #cities {
-  justify-content: flex-start;
+  justify-content: center;
+}
+#cities .card {
+  width: min(480px, 100%);
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+  overflow: hidden;
+}
+#cities #places {
+  min-height: 0;
+  max-height: calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 2px;
+}
+#cities .card > .btn {
+  flex: 0 0 auto;
 }
 @media (min-width: 620px) {
   #cities .card {
