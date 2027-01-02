@@ -66,6 +66,9 @@ export default function GameOver({ game, act, t }) {
         <button className="btn" onClick={() => act.start()}>
           {t.again}
         </button>
+        <button className="btn two" onClick={() => act.quit()}>
+          {t.quit}
+        </button>
         <button className="btn two" onClick={() => act.openShop()}>
           {t.shop}
         </button>
